@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>O Casal Cristão no Mundo de Hoje</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js" defer></script>
+  <style>
+    :root { --azul:#0A2463; --azul2:#3E92CC; --rosa:#D8315B; --pessego:#F49D6E; --bg:#F8F8F8; }
+    html,body{
+      height:100%;
+      overflow: hidden; /* Previne a barra de rolagem do corpo da página */
+    } 
+    body{
+      font-family:'Inter',sans-serif;
+      background:var(--bg);
+      color:#1f2937;
+    }
+    main {
+      height: 100vh;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory; /* Ativa o scroll snap vertical */
+    }
+    .hero-bg{
+        background-image: url('https://i.imgur.com/kGHadxe.png');
+        background-size: cover;
+        background-position: left top;
+    }
+    .slide-bg {
+        background-image: url('https://i.imgur.com/kGHadxe.png');
+        background-size: cover;
+        background-position: left top;
+    }
+    .chart-container{position:relative;width:100%;max-width:450px;margin-inline:auto;height:320px}
+    @media (min-width:768px){.chart-container{height:400px}}
+    
+    /* Regra para cada slide ocupar a tela inteira e centralizar o conteúdo */
+    main > section, main > footer {
+      scroll-snap-align: start; /* Alinha o slide ao topo ao rolar */
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 2rem;
+      padding-bottom: 2rem;
+    }
+
+    .quiz-answer{display:none;transition:all .3s ease}
+    .fs-btn{position:fixed;right:12px;z-index:50; background-color: rgba(255, 255, 255, 0.9); backdrop-filter: blur(4px); border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); cursor: pointer;}
+    .fs-btn:hover { background-color: white; }
+    #fsToggle { top: 12px; }
+    #musicToggle { top: 64px; }
+    .pseudo-fs{position:fixed;inset:0;background:var(--bg);overflow:auto}
+    .card{background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.08);padding:16px}
+    .amor-card{display:flex;gap:12px;align-items:flex-start;border-left:6px solid var(--rosa)}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .kbd{font:600 12px/1 'Inter',sans-serif;background:#eee;border-radius:6px;padding:2px 6px}
+    
+    /* Animação de transição dos slides */
+    @keyframes fadeInTransition {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    main > section .container,
+    main > footer .container {
+      opacity: 0; /* Começa invisível */
+    }
+    
+    main > section[data-current="true"] .container,
+    main > footer[data-current="true"] .container {
+      animation: fadeInTransition 0.8s ease-out forwards;
+    }
+
+    @media (prefers-reduced-motion:reduce){
+      *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+    }
+  </style>
+</head>
+<body class="text-gray-800">
+  <button id="fsToggle" class="fs-btn" aria-label="Alternar tela cheia">⛶</button>
+  <button id="musicToggle" class="fs-btn" aria-label="Tocar música ambiente">🎵</button>
+  <a href="#slide1" class="sr-only" id="skip">Pular para o conteúdo</a>
+
+  <main>
+    <section id="slide1" class="hero-bg items-center text-center p-8 bg-black bg-opacity-40">
+      <div class="container">
+        <h1 class="text-5xl md:text-7xl font-black uppercase" style="color: var(--azul); text-shadow: 1px 1px 3px rgba(255,255,255,0.7);">O Casal Cristão no Mundo de Hoje</h1>
+        <img id="logo-image" src="https://i.imgur.com/ErRJt1p.jpeg" alt="Logo ECC" class="mt-8 mx-auto w-48 h-auto transition-opacity duration-700 ease-out">
+        <div id="quote-container" class="opacity-0 transition-opacity duration-700 ease-out">
+            <p id="quote-text" class="mt-8 text-2xl md:text-4xl font-bold" style="background-color:var(--rosa);color:#F8F8F8;padding:10px 20px;border-radius:10px">"Vocês são o sal da terra e a luz do mundo"</p>
+            <p id="verse-text" class="mt-4 text-xl font-semibold text-white">(Mateus 5:13-14)</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide2" class="px-6 slide-bg bg-black bg-opacity-20">
+      <div class="container mx-auto text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-[color:var(--azul)]">Desafios e Oportunidades</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto">No mundo atual, enfrentamos diversos desafios que testam nossos valores e nossa fé. Mas é exatamente neste cenário que os casais cristãos têm a oportunidade única de fazer a diferença e brilhar.</p>
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="card border-t-4" style="border-color:var(--azul2)">
+            <span class="text-5xl">📱</span>
+            <h3 class="text-2xl font-bold mt-4 text-[color:var(--azul)]">Tecnologia Acelerada</h3>
+            <p class="mt-2">A tecnologia nos conecta, mas também pode nos isolar. O desafio é usá-la para fortalecer, e não enfraquecer, os laços familiares.</p>
+          </div>
+          <div class="card border-t-4" style="border-color:var(--rosa)">
+            <span class="text-5xl">💔</span>
+            <h3 class="text-2xl font-bold mt-4 text-[color:var(--azul)]">Crise de Valores</h3>
+            <p class="mt-2">Valores como compromisso e fidelidade são questionados. O casal cristão é um testemunho vivo da beleza desses princípios.</p>
+          </div>
+          <div class="card border-t-4" style="border-color:var(--pessego)">
+            <span class="text-5xl">🕊️</span>
+            <h3 class="text-2xl font-bold mt-4 text-[color:var(--azul)]">Cultura da Violência</h3>
+            <p class="mt-2">Em um mundo de conflitos, o lar deve ser um refúgio de paz e amor, um exemplo de reconciliação e respeito para a sociedade.</p>
+          </div>
+        </div>
+        <p class="mt-12 text-2xl font-bold text-[color:var(--rosa)] bg-white p-6 rounded-lg shadow-md">O que significa para vocês ser sal e luz hoje?</p>
+      </div>
+    </section>
+
+    <section id="slide3" class="slide-bg bg-black bg-opacity-20 px-6">
+      <div class="container mx-auto text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-[color:var(--azul)]">Amor e União: A Planta que Precisa ser Regada</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto">Baseado em Efésios 5:22-33, o casamento é construído sobre o amor sacrificial e o cuidado diário.</p>
+        <div class="mt-12 bg-white text-[color:var(--azul)] p-8 rounded-lg shadow-xl max-w-2xl mx-auto flex flex-col md:flex-row items-center gap-8">
+          <div class="text-8xl">🌱</div>
+          <div class="text-left">
+            <h3 class="text-2xl font-bold">Cuidado Diário</h3>
+            <p class="mt-2">Pequenos gestos, palavras de afirmação e tempo de qualidade são a água que nutre a relação.</p>
+            <div class="mt-6">
+              <button id="amorBtn" data-shift-primary class="bg-[color:var(--rosa)] text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-colors">✨ Sugestão de Amor</button>
+              <div id="amorBox" class="mt-4 hidden">
+                <div class="card amor-card">
+                  <div class="text-2xl">💌</div>
+                  <div>
+                    <p id="amorResposta" class="text-[color:var(--azul)] text-sm"></p>
+                  </div>
+                </div>
+              </div>
+              <div id="amorLoading" class="mt-3 text-sm font-semibold text-[color:var(--azul)] hidden">Aguarde...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide4" class="px-6 slide-bg bg-black bg-opacity-20">
+      <div class="container mx-auto bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-center text-[color:var(--azul)]">Comunicação e Perdão</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto text-center">A comunicação aberta e a disposição para perdoar são chaves de restauração (Lc 17:3-4).</p>
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="card">
+            <h3 class="text-2xl font-bold text-[color:var(--azul)]">A Chave da Restauração</h3>
+            <p class="mt-2">Perdão é decisão prática que impede a amargura de criar raízes.</p>
+            <div class="mt-8 text-center">
+              <p class="text-lg font-bold mb-4">Quiz: Quantas vezes devemos perdoar?</p>
+              <button id="quizBtn" data-shift-primary class="bg-[color:var(--rosa)] text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-colors">Revelar Resposta</button>
+              <p id="quizAnswer" class="quiz-answer mt-4 text-xl font-bold text-[color:var(--azul2)]">“Setenta vezes sete”: perdoar sem contar.</p>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="forgivenessChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide5" class="slide-bg bg-black bg-opacity-20 px-6">
+      <div class="container mx-auto text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-[color:var(--azul)]">Testemunho do Casal na Comunidade</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto">Seguindo At 2:42-47, o casal se torna luz pela comunhão, partilha, oração e serviço.</p>
+        <div class="mt-12 bg-white p-6 rounded-lg shadow-lg">
+          <div class="chart-container" style="height: 35vh; max-height: 400px;"><canvas id="communityChart"></canvas></div>
+          <p class="mt-4 text-md text-gray-600">Distribuição ilustrativa do impacto das práticas comunitárias.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide6" class="px-6 slide-bg bg-black bg-opacity-20">
+      <div class="container mx-auto bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-center text-[color:var(--azul)]">Mantendo a Fé no Cotidiano</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto text-center">“Permaneçam em Cristo e no amor” (Jo 15:12-17).</p>
+        <div class="mt-12 bg-white p-8 rounded-lg shadow-lg max-w-4xl mx-auto">
+          <h3 class="text-2xl font-bold text-center text-[color:var(--azul)]">O Fluxo da Permanência</h3>
+          <div class="mt-6 flex flex-col md:flex-row justify-center items-center gap-4 text-center">
+            <div class="p-4 bg-blue-100 rounded-lg w-full md:w-auto">
+              <p class="font-bold text-[color:var(--azul)]">1. Decisão Conjunta</p><p>Buscar a Deus juntos</p>
+            </div>
+            <div class="text-2xl font-bold text-[color:var(--azul2)] transform md:rotate-0 rotate-90">&rarr;</div>
+            <div class="p-4 bg-orange-100 rounded-lg w-full md:w-auto">
+              <p class="font-bold text-[color:var(--rosa)]">2. Prática Diária</p><p>Oração e Leitura</p>
+            </div>
+            <div class="text-2xl font-bold text-[color:var(--azul2)] transform md:rotate-0 rotate-90">&rarr;</div>
+            <div class="p-4 bg-blue-100 rounded-lg w-full md:w-auto">
+              <p class="font-bold text-[color:var(--azul)]">3. Resultado</p><p>Permanecer em Cristo</p>
+            </div>
+          </div>
+          <div class="mt-8 bg-[color:var(--rosa)] text-white p-6 rounded-lg text-center shadow-xl">
+            <p class="text-xl font-bold">Compromisso de Hoje:</p>
+            <p class="mt-2 text-lg">"Hoje, prometo buscar a Deus junto com meu cônjuge."</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="slide7" class="slide-bg bg-black bg-opacity-20 px-6">
+      <div class="container mx-auto text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-[color:var(--azul)]">Chamada à Ação</h2>
+        <p class="mt-4 text-lg max-w-3xl mx-auto">Sejam a diferença que o mundo precisa ver. Comecem hoje.</p>
+        <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div class="card"><span class="text-5xl">❤️</span><h3 class="text-xl font-bold mt-4 text-[color:var(--azul)]">Ame Sacrificialmente</h3></div>
+          <div class="card"><span class="text-5xl">🤝</span><h3 class="text-xl font-bold mt-4 text-[color:var(--azul)]">Perdoe Sempre</h3></div>
+          <div class="card"><span class="text-5xl">✨</span><h3 class="text-xl font-bold mt-4 text-[color:var(--azul)]">Seja Luz na Comunidade</h3></div>
+          <div class="card"><span class="text-5xl">🙏</span><h3 class="text-xl font-bold mt-4 text-[color:var(--azul)]">Mantenha a Fé Juntos</h3></div>
+        </div>
+        <p class="mt-12 text-3xl font-black uppercase text-[color:var(--pessego)]">Sejam chama viva de Deus no mundo!</p>
+        <div class="mt-8">
+          <button id="planoBtn" data-shift-primary class="bg-[color:var(--rosa)] text-white px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-colors">✨ Gerar Plano de Ação</button>
+          <div id="planoLoading" class="mt-4 text-sm font-semibold hidden">Aguarde...</div>
+        </div>
+      </div>
+    </footer>
+
+    <section id="slide8" class="px-6 hidden slide-bg bg-black bg-opacity-20">
+      <div class="container mx-auto bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+        <h2 class="text-4xl font-bold text-center text-[color:var(--azul)]">Plano Semanal</h2>
+        <div id="planoConteudo" class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div class="mt-10 flex justify-center">
+          <a href="#slide7" id="voltarCTA" data-shift-primary class="bg-white text-[color:var(--azul)] border px-5 py-2 rounded-md shadow hover:bg-gray-50">Voltar</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="slide9" class="slide-bg bg-black bg-opacity-20 px-6">
+        <div class="container mx-auto text-center bg-white/80 backdrop-blur-sm p-8 rounded-2xl shadow-lg">
+            <h2 class="text-4xl font-bold text-[color:var(--azul)]">Continuemos a Jornada</h2>
+            <div class="mt-6 mx-auto w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <img src="https://i.imgur.com/3WykqPk.jpeg" alt="Foto do casal Dudu e Jessica" class="rounded-lg shadow-xl w-full h-auto mx-auto max-w-xs">
+                <div class="relative aspect-w-16 aspect-h-9">
+                    <iframe id="youtube-player" src="https://www.youtube.com/embed/3JBUYFRgnGA?enablejsapi=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="rounded-lg shadow-xl w-full h-full"></iframe>
+                    <div id="video-overlay" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-40 cursor-pointer rounded-lg">
+                        <svg class="w-16 h-16 text-white" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"></path></svg>
+                    </div>
+                </div>
+            </div>
+            <p class="mt-6 text-2xl font-bold text-[color:var(--azul)]">Sigam-nos no Instagram</p>
+            <div class="mt-4 flex justify-center items-center gap-6 text-lg">
+                <a href="https://www.instagram.com/dudu_aquino" target="_blank" class="text-[color:var(--rosa)] hover:underline font-semibold">@dudu_aquino</a>
+                <a href="https://www.instagram.com/jessicamartinsfa" target="_blank" class="text-[color:var(--rosa)] hover:underline font-semibold">@jessicamartinsfa</a>
+            </div>
+            <p class="mt-8 text-2xl italic text-gray-700 max-w-2xl mx-auto">"O amor tudo desculpa, tudo crê, tudo espera, tudo suporta."</p>
+            <p class="mt-2 text-xl font-semibold text-gray-600">1 Coríntios 13:7</p>
+        </div>
+    </section>
+  </main>
+
+  <noscript><div class="fixed bottom-3 left-1/2 -translate-x-1/2 bg-black text-white px-3 py-2 rounded">Ative o JavaScript para usar a apresentação.</div></noscript>
+
+  <script defer>
+    // Teclado e slides (setas navegam; Shift ativa CTA do slide atual)
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+    const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let sections = $$('main > section, main > footer');
+    // garante foco navegável nos slides e marca o primeiro como atual
+    sections.forEach(s=>{ if(!s.hasAttribute('tabindex')) s.setAttribute('tabindex','-1'); });
+    sections[0]?.setAttribute('data-current','true');
+    let currentIdx = 0;
+
+    const scrollToSection = (idx) => {
+      idx = Math.max(0, Math.min(sections.length-1, idx));
+      currentIdx = idx;
+      const targetSection = sections[idx];
+      if (targetSection) {
+        targetSection.scrollIntoView({behavior: prefersReduced ? 'auto' : 'smooth', block:'start'});
+        try{ targetSection.focus({preventScroll:true}); }catch(_){ }
+      }
+    };
+
+    let animationStep = 0;
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          sections.forEach(s=>s.removeAttribute('data-current'));
+          e.target.setAttribute('data-current','true');
+          currentIdx = sections.indexOf ? sections.indexOf(e.target) : sections.findIndex(s=>s===e.target);
+          
+          if (currentIdx !== 0) {
+              animationStep = 2; // Mark as fully shown if not on slide 1
+          } else {
+              // Reset animation when scrolling back to slide 1
+              $('#logo-image')?.classList.remove('opacity-0');
+              $('#quote-container')?.classList.add('opacity-0');
+              animationStep = 0;
+          }
+        }
+      });
+    },{threshold:0.5});
+    sections.forEach(s=>io.observe(s));
+
+    const isEditable = (el) => {
+      if(!el) return false;
+      const tag = el.tagName?.toLowerCase();
+      return el.isContentEditable || tag==='input' || tag==='textarea' || tag==='select';
+    };
+
+    const isArrowRight = (e)=> e.key==='ArrowRight' || e.key==='Right' || e.keyCode===39;
+    const isArrowLeft  = (e)=> e.key==='ArrowLeft'  || e.key==='Left'  || e.keyCode===37;
+    const isPageDown   = (e)=> e.key==='PageDown'   || e.keyCode===34;
+    const isPageUp     = (e)=> e.key==='PageUp'     || e.keyCode===33;
+    const isHome       = (e)=> e.key==='Home'       || e.keyCode===36;
+    const isEnd        = (e)=> e.key==='End'        || e.keyCode===35;
+    const isSpace      = (e)=> e.key===' ' || e.key==='Spacebar' || e.code==='Space' || e.keyCode===32;
+    const isShiftKey   = (e)=> e.key==='Shift' || e.code==='ShiftLeft' || e.code==='ShiftRight' || e.keyCode===16;
+
+    const activateCTA = (ev) => {
+      const isVisible = (el) => !!(el && el.offsetParent !== null);
+      const focused = document.activeElement;
+
+      if (focused && (focused.tagName==='BUTTON' || focused.tagName==='A') && focused.id !== 'fsToggle' && focused.id !== 'musicToggle' && isVisible(focused)) {
+        try { focused.focus({preventScroll:true}); } catch(_){}
+        focused.click();
+        ev?.preventDefault();
+        return;
+      }
+
+      const visibleRatio = (el) => {
+        if (!el) return 0;
+        const r = el.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const iw = Math.max(0, Math.min(r.right, vw) - Math.max(r.left, 0));
+        const ih = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
+        const inter = iw * ih; const area = Math.max(1, r.width * r.height);
+        return inter / area;
+      };
+      let best = null, bestRatio = 0;
+      sections.forEach(s=>{ const ratio = visibleRatio(s); if (ratio > bestRatio) { bestRatio = ratio; best = s; } });
+      const current = best || document.querySelector('main [data-current="true"]') || sections[currentIdx] || sections[0];
+
+      let target = current?.querySelector('[data-shift-primary]');
+      if (!isVisible(target)) {
+        target = Array.from(current?.querySelectorAll('[data-shift-primary], button, a') || [])
+          .find(el => isVisible(el) && el.id !== 'fsToggle' && el.id !== 'musicToggle') || null;
+      }
+
+      if (target) {
+        try { target.focus({preventScroll:true}); } catch(_){}
+        target.click();
+        ev?.preventDefault();
+      }
+    };
+
+    let navLock = false; const lockFor = (ms=260)=>{ navLock=true; setTimeout(()=>navLock=false, ms); };
+
+    const onKeyDown = (ev) => {
+      if (isEditable(ev.target)) return;
+      if (ev.repeat || navLock) return;
+      const next = (!ev.shiftKey && (isArrowRight(ev) || isPageDown(ev) || isSpace(ev)));
+      const prev = (isArrowLeft(ev) || isPageUp(ev) || (isSpace(ev) && ev.shiftKey));
+      
+      if (next) {
+        ev.preventDefault();
+        if (currentIdx === 0) {
+            if (animationStep === 0) {
+                $('#logo-image')?.classList.add('opacity-0');
+                $('#quote-container')?.classList.remove('opacity-0');
+                animationStep = 1;
+                lockFor();
+                return;
+            }
+        }
+        if (currentIdx === sections.length - 1) { // Last slide
+            if (player && typeof player.playVideo === 'function' && videoOverlay) {
+                videoOverlay.classList.add('hidden');
+                player.playVideo();
+            }
+            lockFor();
+            return;
+        }
+        scrollToSection(currentIdx + 1);
+        lockFor();
+        return;
+      }
+      
+      if (prev) { ev.preventDefault(); scrollToSection(currentIdx-1); lockFor(); return; }
+      if (isHome(ev)) { ev.preventDefault(); scrollToSection(0); lockFor(); return; }
+      if (isEnd(ev)) { ev.preventDefault(); scrollToSection(sections.length-1); lockFor(); return; }
+    };
+
+    const onKeyUp = (ev) => {
+      if (isEditable(ev.target)) return;
+      if (ev.repeat || navLock) return;
+      if (isShiftKey(ev)) { ev.preventDefault(); activateCTA(ev); lockFor(260); }
+    };
+
+    addEventListener('keydown', onKeyDown, {passive:false});
+    addEventListener('keyup', onKeyUp, {passive:false});
+
+    const voltarCTA = document.getElementById('voltarCTA');
+    voltarCTA?.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const idx = sections.findIndex(s=>s.id==='slide7');
+      scrollToSection(idx >= 0 ? idx : Math.max(0, sections.length-2));
+    }, {passive:false});
+
+    const fsBtn = $('#fsToggle');
+    const doc = document, de = doc.documentElement, body = doc.body;
+    const fsEnabled = () => doc.fullscreenEnabled || doc.webkitFullscreenEnabled || doc.mozFullScreenEnabled || doc.msFullscreenEnabled;
+    const inFS = () => doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+    const reqFS = (el) => (el.requestFullscreen?.() || el.webkitRequestFullscreen?.() || el.msRequestFullscreen?.() || el.mozRequestFullScreen?.());
+    const exitFS = () => (doc.exitFullscreen?.() || doc.webkitExitFullscreen?.() || doc.msExitFullscreen?.() || doc.mozCancelFullScreen?.());
+    const setFSBtn = () => fsBtn.textContent = inFS() ? '⤢' : '⛶';
+    const toggleFS = async () => {
+      try{
+        if(inFS()) await exitFS(); else if(fsEnabled()) await reqFS(de); else throw new Error('NoFS');
+      }catch{ body.classList.toggle('pseudo-fs'); }
+      setFSBtn();
+    };
+    fsBtn.addEventListener('click', toggleFS, {passive:true});
+    ['fullscreenchange','webkitfullscreenchange','msfullscreenchange','mozfullscreenchange'].forEach(evt=>doc.addEventListener(evt,setFSBtn,{passive:true}));
+
+    const tooltipTitleCallback = { plugins:{ tooltip:{ callbacks:{ title(items){ const it=items[0]; const label=it.chart.data.labels[it.dataIndex]; return Array.isArray(label)?label.join(' '):label; } } } } };
+
+    const makeCharts = () => {
+      try{
+        const fCtx = $('#forgivenessChart')?.getContext('2d');
+        if(fCtx && window.Chart) new Chart(fCtx, {
+          type:'doughnut',
+          data:{ labels:['Diálogo Aberto','Empatia','Decisão de Perdoar'],
+                 datasets:[{ label:'Componentes da Restauração', data:[40,30,30],
+                 backgroundColor:[ '#3E92CC','#F49D6E','#0A2463'], borderColor:'#FFFFFF', borderWidth:4 }] },
+          options:{ responsive:true, maintainAspectRatio:false, plugins:{...tooltipTitleCallback.plugins, legend:{position:'top', labels:{color:'#0A2463', font:{size:14, weight:'bold'}}}} }
+        });
+
+        const cCtx = $('#communityChart')?.getContext('2d');
+        if(cCtx && window.Chart) new Chart(cCtx, {
+          type:'bar',
+          data:{ labels:['Comunhão','Partilha','Oração','Serviço'],
+                 datasets:[{ label:'Impacto na Comunidade', data:[85,75,90,80],
+                 backgroundColor:['#3E92CC','#D8315B','#0A2463','#F49D6E'], borderRadius:5 }] },
+          options:{ responsive:true, maintainAspectRatio:false,
+            scales:{ y:{ beginAtZero:true, grid:{color:'#e0e0e0'}, ticks:{color:'#0A2463'} },
+                     x:{ grid:{display:false}, ticks:{color:'#0A2463', font:{size:14, weight:'bold'}} } },
+            plugins:{...tooltipTitleCallback.plugins, legend:{display:false}} }
+        });
+      }catch(e){ console.warn('Erro ao criar gráficos:', e); }
+    };
+
+    $('#quizBtn')?.addEventListener('click', ()=>{ const a=$('#quizAnswer'); a.style.display='block'; a.classList.add('opacity-100'); }, {passive:true});
+
+    const amorBtn = $('#amorBtn'), amorBox = $('#amorBox'), amorResp = $('#amorResposta'), amorLoading = $('#amorLoading');
+    const planoBtn = $('#planoBtn'), planoConteudo = $('#planoConteudo'), planoLoadingEl = $('#planoLoading'), slide8 = $('#slide8');
+    
+    const amorFallbacks = [
+      'Separem 10 minutos para rezar juntos e agradecer pelo dom do outro.',
+      'Escreva um bilhete curto: “Sou grato(a) por você em…”. Deixe em um lugar surpresa.',
+      'Façam um chá/café e conversem sem celular por 15 minutos.',
+      'Ofereça-se para fazer uma tarefa do dia do outro, de coração.',
+      'Relembrem um momento engraçado do namoro e deem risada juntos.'
+    ];
+    const planoFallback = [
+      {t:'Oração em casal',d:'5–10 min de oração espontânea; agradeçam por 3 coisas.'},
+      {t:'Palavra de Deus',d:'Leitura breve (Mt 5,13–16) e partilha de 1 reflexão.'},
+      {t:'Caridade doméstica',d:'Um gesto concreto: lavar a louça do outro, preparar algo.'},
+      {t:'Diálogo',d:'10 min sem celular: como foi a semana? O que posso melhorar?'},
+      {t:'Serviço',d:'Escolham uma pequena ajuda na comunidade ou vizinhança.'},
+      {t:'Afeto',d:'Passeio curto, oração do terço, ou momento de lazer juntos.'},
+      {t:'Revisão',d:'Revisem as graças da semana e planejem a próxima.'},
+    ];
+
+    const getGeminiKey = () => typeof __initial_auth_token !== 'undefined' ? '' : localStorage.getItem('geminiApiKey') || '';
+    
+    let amorPromise = null;
+    let planoPromise = null;
+
+    const fetchGemini = async (prompt) => {
+        const apiKey = getGeminiKey();
+        const useFallback = !apiKey && typeof __initial_auth_token === 'undefined';
+        if (useFallback) return null;
+
+        const payload = { contents: [{ role: 'user', parts: [{ text: prompt }] }] };
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        
+        const data = await response.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    };
+
+    const preFetchAmor = () => {
+        amorPromise = fetchGemini('Gere uma sugestão prática e carinhosa, curta e direta, baseada em Efésios 5:22-33 para um casal.')
+            .catch(err => {
+                console.warn("Falha no pré-carregamento da sugestão de amor:", err);
+                return null;
+            });
+    };
+
+    const preFetchPlano = () => {
+        const prompt = `Plano semanal para casal cristão. Formato para cada dia: "Dia: Título - Descrição curta". Exemplo: "Segunda: Oração - Rezar juntos 5 min". Foco: amor, perdão, comunidade, fé.`;
+        planoPromise = fetchGemini(prompt)
+            .catch(err => {
+                console.warn("Falha no pré-carregamento do plano:", err);
+                return null;
+            });
+    };
+
+    amorBtn?.addEventListener('click', async () => {
+        amorLoading.classList.remove('hidden');
+        amorBox.classList.add('hidden');
+        try {
+            const text = await amorPromise;
+            amorResp.textContent = text || amorFallbacks[Math.floor(Math.random() * amorFallbacks.length)];
+        } catch (e) {
+            console.warn("Erro ao exibir sugestão de amor:", e);
+            amorResp.textContent = amorFallbacks[Math.floor(Math.random() * amorFallbacks.length)];
+        } finally {
+            amorLoading.classList.add('hidden');
+            amorBox.classList.remove('hidden');
+            preFetchAmor(); 
+        }
+    });
+
+    const renderPlanoCards = (items) => {
+        planoConteudo.innerHTML = '';
+        const dias = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+        items.forEach((it, i) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<div class="flex items-start gap-3">
+                <div class="text-2xl">📅</div>
+                <div><h4 class="font-bold text-[color:var(--azul)]">${dias[i]}: ${it.t}</h4>
+                <p class="text-sm mt-1">${it.d}</p></div>
+              </div>`;
+            planoConteudo.appendChild(card);
+        });
+    };
+
+    const parseGeminiPlan = (text) => {
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        const out = [];
+        const dias = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+        const dayRegex = new RegExp(`^(${dias.join('|')})[\\s:\\-–]+(.+?)[\\s\\-–]+(.+)$`, 'i');
+        
+        for(const line of lines) {
+            const match = line.match(dayRegex);
+            if (match) {
+                out.push({ t: match[2].trim(), d: match[3].trim() });
+            }
+        }
+        return out.length >= 7 ? out.slice(0, 7) : planoFallback;
+    };
+
+    planoBtn?.addEventListener('click', async () => {
+        planoLoadingEl?.classList.remove('hidden');
+        const showPlan = (items) => {
+            renderPlanoCards(items);
+            slide8.classList.remove('hidden');
+            sections = $$('main > section, main > footer');
+            scrollToSection(sections.findIndex(s => s.id === 'slide8'));
+            planoLoadingEl?.classList.add('hidden');
+        };
+
+        try {
+            const text = await planoPromise;
+            const items = text ? parseGeminiPlan(text) : planoFallback;
+            showPlan(items);
+        } catch (e) {
+            console.warn("Erro ao exibir plano de ação:", e);
+            showPlan(planoFallback);
+        } finally {
+            preFetchPlano();
+        }
+    });
+
+    const musicBtn = $('#musicToggle');
+    let musicReady = false;
+    let synth;
+
+    const setupMusic = () => {
+        if (typeof Tone === 'undefined') {
+            console.warn('Tone.js não carregado.');
+            if(musicBtn) musicBtn.style.display = 'none';
+            return;
+        }
+        synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'fatsine' },
+            envelope: { attack: 0.2, decay: 0.1, sustain: 0.3, release: 1 }
+        }).toDestination();
+        synth.volume.value = -18;
+
+        const melody = new Tone.Sequence((time, note) => {
+            synth.triggerAttackRelease(note, '8n', time);
+        }, ['G4', 'A4', 'B4', 'G4', 'A4', ['E4', 'G4'], 'D4', null]).start(0);
+
+        Tone.Transport.bpm.value = 85;
+        musicReady = true;
+    };
+
+    musicBtn?.addEventListener('click', async () => {
+        if (!musicReady) return;
+        
+        if (Tone.context.state !== 'running') {
+            await Tone.start();
+        }
+
+        if (Tone.Transport.state === 'started') {
+            Tone.Transport.pause();
+            musicBtn.textContent = '🎵';
+            musicBtn.setAttribute('aria-label', 'Tocar música ambiente');
+        } else {
+            Tone.Transport.start();
+            musicBtn.textContent = '⏸️';
+            musicBtn.setAttribute('aria-label', 'Pausar música ambiente');
+        }
+    });
+    
+    // YouTube Player API
+    var player;
+    var videoOverlay = $('#video-overlay');
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('youtube-player', {});
+    }
+    videoOverlay?.addEventListener('click', () => {
+        if (player && typeof player.playVideo === 'function') {
+            videoOverlay.classList.add('hidden');
+            player.playVideo();
+        }
+    });
+
+    addEventListener('load', () => {
+        makeCharts();
+        preFetchAmor();
+        preFetchPlano();
+        setupMusic();
+        
+        // Load YouTube API script
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    });
+  </script>
+</body>
+</html>
